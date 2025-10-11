@@ -105,6 +105,30 @@ export const nodeTypeDefinitions: NodeTypeDefinition[] = [
     color: '#8b5cf6',
     category: 'agent',
   },
+  {
+    type: NodeType.STATE,
+    label: 'State',
+    icon: 'Database',
+    description: 'Manage global workflow state',
+    color: '#f59e0b',
+    category: 'tool',
+  },
+  {
+    type: NodeType.TRANSFORM,
+    label: 'Transform',
+    icon: 'Workflow',
+    description: 'Transform data using CEL expressions',
+    color: '#f59e0b',
+    category: 'tool',
+  },
+  {
+    type: NodeType.WHILE,
+    label: 'While loop',
+    icon: 'IterationCw',
+    description: 'Loop until condition is false',
+    color: '#f59e0b',
+    category: 'control',
+  },
 ];
 
 export const getNodeDefinition = (type: NodeType): NodeTypeDefinition | undefined => {

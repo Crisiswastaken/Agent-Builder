@@ -80,3 +80,15 @@ export function RetentionNode(props: NodeProps) {
 export function InformationNode(props: NodeProps) {
   return <BaseNode {...props} icon="Info" color="bg-purple-100 text-purple-600" />;
 }
+
+export function StateNode(props: NodeProps) {
+  return <BaseNode {...props} icon="Database" color="bg-amber-100 text-amber-600" />;
+}
+
+export function TransformNode(props: NodeProps) {
+  return <BaseNode {...props} icon="Workflow" color="bg-amber-100 text-amber-600" />;
+}
+
+export function WhileNode(props: NodeProps) {
+  return <BaseNode {...props} icon="IterationCw" color="bg-amber-100 text-amber-600" />;
+}

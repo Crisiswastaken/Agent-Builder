@@ -14,6 +14,9 @@ export enum NodeType {
   MCP = 'mcp',
   USER_APPROVAL = 'userApproval',
   NOTE = 'note',
+  STATE = 'state',
+  TRANSFORM = 'transform',
+  WHILE = 'while',
 }
 
 export enum GuardrailType {
@@ -63,6 +66,24 @@ export interface UserApprovalNodeData extends BaseNodeData {
   requiredApprovers?: number;
 }
 
+export interface StateNodeData extends BaseNodeData {
+  variables?: Array<{
+    name: string;
+    type: 'string' | 'number' | 'boolean' | 'array' | 'object';
+    value?: any;
+  }>;
+}
+
+export interface TransformNodeData extends BaseNodeData {
+  celExpression?: string;
+  outputSchema?: string;
+}
+
+export interface WhileNodeData extends BaseNodeData {
+  condition: string;
+  maxIterations?: number;
+}
+
 export type NodeData =
   | BaseNodeData
   | AgentNodeData
@@ -70,7 +91,10 @@ export type NodeData =
   | IfElseNodeData
   | FileSearchNodeData
   | MCPNodeData
-  | UserApprovalNodeData;
+  | UserApprovalNodeData
+  | StateNodeData
+  | TransformNodeData
+  | WhileNodeData;
 
 export interface WorkflowNode extends Node {
   type: NodeType;

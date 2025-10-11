@@ -27,6 +27,9 @@ import {
   ReturnNode,
   RetentionNode,
   InformationNode,
+  StateNode,
+  TransformNode,
+  WhileNode,
 } from './nodes/CustomNodes';
 
 const nodeTypes: NodeTypes = {
@@ -43,6 +46,9 @@ const nodeTypes: NodeTypes = {
   [NodeType.RETURN]: ReturnNode,
   [NodeType.RETENTION]: RetentionNode,
   [NodeType.INFORMATION]: InformationNode,
+  [NodeType.STATE]: StateNode,
+  [NodeType.TRANSFORM]: TransformNode,
+  [NodeType.WHILE]: WhileNode,
 };
 
 export default function Canvas() {
