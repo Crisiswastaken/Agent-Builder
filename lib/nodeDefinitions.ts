@@ -1,0 +1,112 @@
+import { NodeType, NodeTypeDefinition } from '@/types/nodes';
+
+export const nodeTypeDefinitions: NodeTypeDefinition[] = [
+  {
+    type: NodeType.START,
+    label: 'Start',
+    icon: 'Play',
+    description: 'Entry point of the workflow',
+    color: '#10b981',
+    category: 'control',
+  },
+  {
+    type: NodeType.END,
+    label: 'End',
+    icon: 'Square',
+    description: 'Exit point of the workflow',
+    color: '#ef4444',
+    category: 'control',
+  },
+  {
+    type: NodeType.AGENT,
+    label: 'Agent',
+    icon: 'Bot',
+    description: 'AI agent node',
+    color: '#8b5cf6',
+    category: 'agent',
+  },
+  {
+    type: NodeType.CLASSIFICATION,
+    label: 'Classification agent',
+    icon: 'GitBranch',
+    description: 'Classify and route requests',
+    color: '#8b5cf6',
+    category: 'agent',
+  },
+  {
+    type: NodeType.IF_ELSE,
+    label: 'If / else',
+    icon: 'GitFork',
+    description: 'Conditional branching',
+    color: '#f59e0b',
+    category: 'control',
+  },
+  {
+    type: NodeType.FILE_SEARCH,
+    label: 'File search',
+    icon: 'Database',
+    description: 'Search through files',
+    color: '#f59e0b',
+    category: 'tool',
+  },
+  {
+    type: NodeType.GUARDRAIL,
+    label: 'Guardrails',
+    icon: 'Shield',
+    description: 'Safety and compliance checks',
+    color: '#f59e0b',
+    category: 'guardrail',
+  },
+  {
+    type: NodeType.MCP,
+    label: 'MCP',
+    icon: 'Plug',
+    description: 'Model Context Protocol integration',
+    color: '#3b82f6',
+    category: 'tool',
+  },
+  {
+    type: NodeType.USER_APPROVAL,
+    label: 'User approval',
+    icon: 'UserCheck',
+    description: 'Require human approval',
+    color: '#06b6d4',
+    category: 'control',
+  },
+  {
+    type: NodeType.NOTE,
+    label: 'Note',
+    icon: 'StickyNote',
+    description: 'Add notes to workflow',
+    color: '#fbbf24',
+    category: 'control',
+  },
+  {
+    type: NodeType.RETURN,
+    label: 'Return agent',
+    icon: 'Reply',
+    description: 'Return response to user',
+    color: '#8b5cf6',
+    category: 'agent',
+  },
+  {
+    type: NodeType.RETENTION,
+    label: 'Retention Agent',
+    icon: 'Users',
+    description: 'Handle retention scenarios',
+    color: '#8b5cf6',
+    category: 'agent',
+  },
+  {
+    type: NodeType.INFORMATION,
+    label: 'Information agent',
+    icon: 'Info',
+    description: 'Provide information',
+    color: '#8b5cf6',
+    category: 'agent',
+  },
+];
+
+export const getNodeDefinition = (type: NodeType): NodeTypeDefinition | undefined => {
+  return nodeTypeDefinitions.find((def) => def.type === type);
+};
