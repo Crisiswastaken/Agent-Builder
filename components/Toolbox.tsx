@@ -20,6 +20,7 @@ export default function Toolbox() {
   };
 
   const getIcon = (iconName: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const IconComponent = Icons[iconName as keyof typeof Icons] as any;
     return IconComponent ? <IconComponent className="w-5 h-5" /> : null;
   };
@@ -47,7 +48,7 @@ export default function Toolbox() {
       {/* Node Types */}
       <div className="flex-1 overflow-y-auto p-4">
         <div className="space-y-1">
-          {filteredNodes.map((node, index) => {
+          {filteredNodes.map((node) => {
             const bgColor = node.type === NodeType.AGENT || 
                            node.type === NodeType.CLASSIFICATION ||
                            node.type === NodeType.RETURN ||

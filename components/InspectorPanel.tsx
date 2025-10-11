@@ -3,7 +3,20 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useWorkflowStore } from '@/store/workflowStore';
-import { NodeType, GuardrailType } from '@/types/nodes';
+import { NodeType } from '@/types/nodes';
+import { AgentInspector } from './inspector/AgentInspector';
+import { GuardrailInspector } from './inspector/GuardrailInspector';
+import { MCPInspector } from './inspector/MCPInspector';
+import { StartInspector } from './inspector/StartInspector';
+import { EndInspector } from './inspector/EndInspector';
+import {
+  StateInspector,
+  TransformInspector,
+  WhileInspector,
+  IfElseInspector,
+  UserApprovalInspector,
+  FileSearchInspector,
+} from './inspector/AdditionalInspectors';
 
 export default function InspectorPanel() {
   const { selectedNode, updateNode, selectNode } = useWorkflowStore();
@@ -14,8 +27,83 @@ export default function InspectorPanel() {
     selectNode(null);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleUpdateField = (field: string, value: any) => {
     updateNode(selectedNode.id, { [field]: value });
+  };
+
+  // Route to appropriate inspector component
+  const renderInspectorContent = () => {
+    const nodeType = selectedNode.type;
+
+    // Agent nodes
+    if (
+      nodeType === NodeType.AGENT ||
+      nodeType === NodeType.CLASSIFICATION ||
+      nodeType === NodeType.RETURN ||
+      nodeType === NodeType.RETENTION ||
+      nodeType === NodeType.INFORMATION
+    ) {
+      return <AgentInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+    }
+
+    // Route to specific inspectors
+    switch (nodeType) {
+      case NodeType.START:
+        return <StartInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.END:
+        return <EndInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.GUARDRAIL:
+        return <GuardrailInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.MCP:
+        return <MCPInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.FILE_SEARCH:
+        return <FileSearchInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.STATE:
+        return <StateInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.TRANSFORM:
+        return <TransformInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.WHILE:
+        return <WhileInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.IF_ELSE:
+        return <IfElseInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      case NodeType.USER_APPROVAL:
+        return <UserApprovalInspector nodeData={selectedNode.data} onUpdate={handleUpdateField} />;
+      
+      default:
+        // Fallback for Note or unknown types
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1.5">Label</label>
+              <input
+                type="text"
+                value={selectedNode.data.label || ''}
+                onChange={(e) => handleUpdateField('label', e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1.5">Description</label>
+              <textarea
+                value={selectedNode.data.description || ''}
+                onChange={(e) => handleUpdateField('description', e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+              />
+            </div>
+          </div>
+        );
+    }
   };
 
   return (
@@ -41,172 +129,7 @@ export default function InspectorPanel() {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="space-y-4">
-            {/* Label */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                Label
-              </label>
-              <input
-                type="text"
-                value={selectedNode.data.label || ''}
-                onChange={(e) => handleUpdateField('label', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              />
-            </div>
-
-            {/* Description */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                Description
-              </label>
-              <textarea
-                value={selectedNode.data.description || ''}
-                onChange={(e) => handleUpdateField('description', e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
-              />
-            </div>
-
-            {/* Agent-specific fields */}
-            {(selectedNode.type === NodeType.AGENT ||
-              selectedNode.type === NodeType.CLASSIFICATION ||
-              selectedNode.type === NodeType.RETURN ||
-              selectedNode.type === NodeType.RETENTION ||
-              selectedNode.type === NodeType.INFORMATION) && (
-              <>
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                    Model
-                  </label>
-                  <select
-                    value={(selectedNode.data as any).model || 'gpt-4'}
-                    onChange={(e) => handleUpdateField('model', e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  >
-                    <option value="gpt-4">GPT-4</option>
-                    <option value="gpt-4-turbo">GPT-4 Turbo</option>
-                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                    System Prompt
-                  </label>
-                  <textarea
-                    value={(selectedNode.data as any).systemPrompt || ''}
-                    onChange={(e) =>
-                      handleUpdateField('systemPrompt', e.target.value)
-                    }
-                    rows={5}
-                    placeholder="Enter system instructions..."
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                    Temperature
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="2"
-                    step="0.1"
-                    value={(selectedNode.data as any).temperature || 1}
-                    onChange={(e) =>
-                      handleUpdateField('temperature', parseFloat(e.target.value))
-                    }
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>Precise</span>
-                    <span>{(selectedNode.data as any).temperature || 1}</span>
-                    <span>Creative</span>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Guardrail-specific fields */}
-            {selectedNode.type === NodeType.GUARDRAIL && (
-              <>
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                    Guardrail Type
-                  </label>
-                  <select
-                    value={
-                      (selectedNode.data as any).guardrailType ||
-                      GuardrailType.JAILBREAK
-                    }
-                    onChange={(e) =>
-                      handleUpdateField('guardrailType', e.target.value)
-                    }
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  >
-                    <option value={GuardrailType.JAILBREAK}>Jailbreak</option>
-                    <option value={GuardrailType.HALLUCINATION}>
-                      Hallucination
-                    </option>
-                    <option value={GuardrailType.PII}>PII Detection</option>
-                    <option value={GuardrailType.CUSTOM}>Custom</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                    Action
-                  </label>
-                  <select
-                    value={(selectedNode.data as any).action || 'block'}
-                    onChange={(e) => handleUpdateField('action', e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  >
-                    <option value="block">Block</option>
-                    <option value="flag">Flag</option>
-                    <option value="modify">Modify</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            {/* If/Else-specific fields */}
-            {selectedNode.type === NodeType.IF_ELSE && (
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                  Condition
-                </label>
-                <input
-                  type="text"
-                  value={(selectedNode.data as any).condition || ''}
-                  onChange={(e) => handleUpdateField('condition', e.target.value)}
-                  placeholder="e.g., sentiment == 'positive'"
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono"
-                />
-              </div>
-            )}
-
-            {/* File Search-specific fields */}
-            {selectedNode.type === NodeType.FILE_SEARCH && (
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                  Max Results
-                </label>
-                <input
-                  type="number"
-                  value={(selectedNode.data as any).maxResults || 5}
-                  onChange={(e) =>
-                    handleUpdateField('maxResults', parseInt(e.target.value))
-                  }
-                  min="1"
-                  max="20"
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                />
-              </div>
-            )}
-          </div>
+          {renderInspectorContent()}
         </div>
       </motion.aside>
     </AnimatePresence>

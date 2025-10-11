@@ -22,6 +22,7 @@ export default function BaseNode({
   showSourceHandle = true,
   showTargetHandle = true,
 }: BaseNodeProps) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const IconComponent = Icons[icon as keyof typeof Icons] as any;
 
   return (

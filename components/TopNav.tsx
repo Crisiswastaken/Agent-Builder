@@ -1,14 +1,15 @@
 'use client';
 
-import { ChevronLeft, Settings, Code, Eye, Upload, Layers } from 'lucide-react';
+import { ChevronLeft, Settings, Code, Eye, Layers } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface TopNavProps {
   onExport?: () => void;
   onTemplates?: () => void;
+  onPreview?: () => void;
 }
 
-export default function TopNav({ onExport, onTemplates }: TopNavProps) {
+export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps) {
   return (
     <motion.header
       initial={{ opacity: 0, y: -20 }}
@@ -68,6 +69,7 @@ export default function TopNav({ onExport, onTemplates }: TopNavProps) {
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
+          onClick={onPreview}
           className="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2 border border-gray-200"
         >
           <Eye className="w-4 h-4" />

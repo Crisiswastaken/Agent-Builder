@@ -6,13 +6,16 @@ import Toolbox from '@/components/Toolbox';
 import Canvas from '@/components/Canvas';
 import InspectorPanel from '@/components/InspectorPanel';
 import TemplatesModal from '@/components/TemplatesModal';
+import PreviewDrawer from '@/components/PreviewDrawer';
 import KeyboardShortcuts from '@/components/KeyboardShortcuts';
+import { CanvasErrorBoundary, InspectorErrorBoundary } from '@/components/ErrorBoundary';
 import { useWorkflowStore } from '@/store/workflowStore';
 import { templates } from '@/lib/templates';
 
 export default function Home() {
   const { exportWorkflow, setNodes, setEdges } = useWorkflowStore();
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   const handleExport = () => {
     const json = exportWorkflow();
@@ -39,16 +42,25 @@ export default function Home() {
       <TopNav 
         onExport={handleExport}
         onTemplates={() => setShowTemplates(true)}
+        onPreview={() => setShowPreview(true)}
       />
       <div className="flex-1 flex overflow-hidden">
         <Toolbox />
-        <Canvas />
-        <InspectorPanel />
+        <CanvasErrorBoundary>
+          <Canvas />
+        </CanvasErrorBoundary>
+        <InspectorErrorBoundary>
+          <InspectorPanel />
+        </InspectorErrorBoundary>
       </div>
       <TemplatesModal
         isOpen={showTemplates}
         onClose={() => setShowTemplates(false)}
         onSelectTemplate={handleSelectTemplate}
+      />
+      <PreviewDrawer
+        isOpen={showPreview}
+        onClose={() => setShowPreview(false)}
       />
     </div>
   );

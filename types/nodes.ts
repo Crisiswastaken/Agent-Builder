@@ -58,6 +58,7 @@ export interface FileSearchNodeData extends BaseNodeData {
 export interface MCPNodeData extends BaseNodeData {
   protocol?: string;
   endpoint?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   configuration?: Record<string, any>;
 }
 
@@ -70,6 +71,7 @@ export interface StateNodeData extends BaseNodeData {
   variables?: Array<{
     name: string;
     type: 'string' | 'number' | 'boolean' | 'array' | 'object';
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     value?: any;
   }>;
 }

@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play } from 'lucide-react';
-import { templates } from '@/lib/templates';
+import { X, Search, Filter, Sparkles, Database, FileText, Workflow, Zap } from 'lucide-react';
+import { templates, Template } from '@/lib/templates';
 
 interface TemplatesModalProps {
   isOpen: boolean;
@@ -10,11 +11,50 @@ interface TemplatesModalProps {
   onSelectTemplate: (templateId: string) => void;
 }
 
+const categoryIcons = {
+  'customer-service': Sparkles,
+  'data-analysis': Database,
+  'content': FileText,
+  'automation': Zap,
+  'basic': Workflow,
+};
+
+const complexityColors = {
+  simple: 'bg-green-100 text-green-700 border-green-200',
+  intermediate: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+  advanced: 'bg-purple-100 text-purple-700 border-purple-200',
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CategoryType = { id: Template['category'] | 'all'; label: string; icon: any };
+
 export default function TemplatesModal({
   isOpen,
   onClose,
   onSelectTemplate,
 }: TemplatesModalProps) {
+  const [selectedCategory, setSelectedCategory] = useState<Template['category'] | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredTemplates = templates.filter((template) => {
+    const matchesCategory = selectedCategory === 'all' || template.category === selectedCategory;
+    const matchesSearch =
+      searchQuery === '' ||
+      template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      template.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      template.tags?.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesCategory && matchesSearch;
+  });
+
+  const categories: Array<CategoryType> = [
+    { id: 'all', label: 'All Templates', icon: Workflow },
+    { id: 'customer-service', label: 'Customer Service', icon: Sparkles },
+    { id: 'data-analysis', label: 'Data Analysis', icon: Database },
+    { id: 'content', label: 'Content', icon: FileText },
+    { id: 'automation', label: 'Automation', icon: Zap },
+    { id: 'basic', label: 'Basic', icon: Workflow },
+  ];
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -33,77 +73,156 @@ export default function TemplatesModal({
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl z-50 w-full max-w-2xl max-h-[80vh] overflow-hidden"
+            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl z-50 w-full max-w-5xl max-h-[85vh] overflow-hidden flex flex-col"
           >
             {/* Header */}
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-gray-900">
-                Choose a Template
-              </h2>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-gray-900">Template Gallery</h2>
+                <button
+                  onClick={onClose}
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5 text-gray-500" />
+                </button>
+              </div>
+
+              {/* Search */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search templates by name, description, or tags..."
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
             </div>
 
-            {/* Content */}
-            <div className="p-6 overflow-y-auto max-h-[calc(80vh-140px)]">
-              <div className="grid gap-4">
-                {templates.map((template) => (
+            <div className="flex flex-1 min-h-0">
+              {/* Sidebar */}
+              <div className="w-56 border-r border-gray-200 bg-gray-50 p-4 overflow-y-auto">
+                <div className="space-y-1">
+                  {categories.map((category) => {
+                    const Icon = category.icon;
+                    const isActive = selectedCategory === category.id;
+                    return (
+                      <button
+                        key={category.id}
+                        onClick={() => setSelectedCategory(category.id)}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {category.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Templates Grid */}
+              <div className="flex-1 p-6 overflow-y-auto">
+                <div className="grid gap-4">
+                  {filteredTemplates.map((template) => {
+                    const CategoryIcon = categoryIcons[template.category];
+                    return (
+                      <motion.button
+                        key={template.id}
+                        whileHover={{ scale: 1.01 }}
+                        whileTap={{ scale: 0.99 }}
+                        onClick={() => {
+                          onSelectTemplate(template.id);
+                          onClose();
+                        }}
+                        className="text-left p-5 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:shadow-lg transition-all group"
+                      >
+                        <div className="flex items-start gap-4">
+                          <div className="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md">
+                            <CategoryIcon className="w-7 h-7 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-3 mb-2">
+                              <h3 className="text-lg font-semibold text-gray-900 truncate">
+                                {template.name}
+                              </h3>
+                              <span
+                                className={`flex-shrink-0 px-2 py-0.5 text-xs font-medium rounded-md border ${
+                                  complexityColors[template.complexity]
+                                }`}
+                              >
+                                {template.complexity}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                              {template.description}
+                            </p>
+                            <div className="flex items-center flex-wrap gap-3">
+                              <div className="flex items-center gap-2 text-xs text-gray-500">
+                                <span className="font-medium">{template.nodes.length} nodes</span>
+                                <span>•</span>
+                                <span className="font-medium">{template.edges.length} edges</span>
+                              </div>
+                              {template.tags && template.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {template.tags.slice(0, 3).map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-md"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                  {template.tags.length > 3 && (
+                                    <span className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-md">
+                                      +{template.tags.length - 3}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+
+                  {filteredTemplates.length === 0 && (
+                    <div className="text-center py-12">
+                      <Filter className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-1">No templates found</h3>
+                      <p className="text-sm text-gray-500">
+                        Try adjusting your search or category filter
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Blank Canvas */}
                   <motion.button
-                    key={template.id}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => {
-                      onSelectTemplate(template.id);
-                      onClose();
-                    }}
-                    className="text-left p-6 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:shadow-lg transition-all group"
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    onClick={onClose}
+                    className="text-left p-5 border-2 border-dashed border-gray-300 rounded-xl hover:border-gray-400 hover:bg-gray-50 transition-all"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition-colors">
-                        <Play className="w-6 h-6 text-purple-600" />
+                      <div className="flex-shrink-0 w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <Workflow className="w-7 h-7 text-gray-400" />
                       </div>
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                          {template.name}
+                          Blank Canvas
                         </h3>
                         <p className="text-sm text-gray-600">
-                          {template.description}
+                          Start from scratch and build your custom workflow
                         </p>
-                        <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
-                          <span>{template.nodes.length} nodes</span>
-                          <span>•</span>
-                          <span>{template.edges.length} connections</span>
-                        </div>
                       </div>
                     </div>
                   </motion.button>
-                ))}
-
-                {/* Blank Canvas Option */}
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={onClose}
-                  className="text-left p-6 border-2 border-dashed border-gray-300 rounded-xl hover:border-gray-400 transition-all"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                      <Play className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                        Blank Canvas
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        Start from scratch with an empty workflow
-                      </p>
-                    </div>
-                  </div>
-                </motion.button>
+                </div>
               </div>
             </div>
           </motion.div>

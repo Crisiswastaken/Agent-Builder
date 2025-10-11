@@ -4,10 +4,29 @@ import { useEffect } from 'react';
 import { useWorkflowStore } from '@/store/workflowStore';
 
 export default function KeyboardShortcuts() {
-  const { selectedNode, deleteNode, exportWorkflow } = useWorkflowStore();
+  const { selectedNode, deleteNode, exportWorkflow, undo, redo, canUndo, canRedo } = useWorkflowStore();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Undo with Cmd/Ctrl + Z
+      if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        if (canUndo()) {
+          undo();
+        }
+      }
+
+      // Redo with Cmd/Ctrl + Shift + Z or Cmd/Ctrl + Y
+      if (
+        ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === 'z') ||
+        ((event.metaKey || event.ctrlKey) && event.key === 'y')
+      ) {
+        event.preventDefault();
+        if (canRedo()) {
+          redo();
+        }
+      }
+
       // Delete selected node with Delete or Backspace
       if (
         (event.key === 'Delete' || event.key === 'Backspace') &&
@@ -21,8 +40,7 @@ export default function KeyboardShortcuts() {
       // Export with Cmd/Ctrl + S
       if ((event.metaKey || event.ctrlKey) && event.key === 's') {
         event.preventDefault();
-        const json = exportWorkflow();
-        console.log('Workflow exported:', json);
+        exportWorkflow();
       }
 
       // Deselect with Escape
@@ -43,7 +61,7 @@ export default function KeyboardShortcuts() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNode, deleteNode, exportWorkflow]);
+  }, [selectedNode, deleteNode, exportWorkflow, undo, redo, canUndo, canRedo]);
 
   return null;
 }

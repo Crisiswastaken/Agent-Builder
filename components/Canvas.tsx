@@ -1,14 +1,17 @@
 'use client';
 
-import { useCallback, useRef, DragEvent, useState } from 'react';
+import { useCallback, useRef, DragEvent, useState, useEffect } from 'react';
 import ReactFlow, {
   MiniMap,
   Controls,
   Background,
   BackgroundVariant,
   NodeTypes,
+  EdgeTypes,
   ReactFlowProvider,
   ReactFlowInstance,
+  SelectionMode,
+  Node,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useWorkflowStore } from '@/store/workflowStore';
@@ -31,6 +34,15 @@ import {
   TransformNode,
   WhileNode,
 } from './nodes/CustomNodes';
+import {
+  StandardEdge,
+  PassEdge,
+  FailEdge,
+  TrueEdge,
+  FalseEdge,
+  ApprovedEdge,
+  RejectedEdge,
+} from './edges/CustomEdges';
 
 const nodeTypes: NodeTypes = {
   [NodeType.START]: StartNode,
@@ -51,9 +63,21 @@ const nodeTypes: NodeTypes = {
   [NodeType.WHILE]: WhileNode,
 };
 
+const edgeTypes: EdgeTypes = {
+  standard: StandardEdge,
+  pass: PassEdge,
+  fail: FailEdge,
+  true: TrueEdge,
+  false: FalseEdge,
+  approved: ApprovedEdge,
+  rejected: RejectedEdge,
+};
+
 export default function Canvas() {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
+  const [snapToGrid, setSnapToGrid] = useState(false);
+  
   const {
     nodes,
     edges,
@@ -62,7 +86,27 @@ export default function Canvas() {
     onConnect,
     addNode,
     selectNode,
+    selectedNode,
   } = useWorkflowStore();
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Delete selected node(s)
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedNode) {
+        // Delete logic handled by workflowStore
+        e.preventDefault();
+      }
+
+      // Deselect on Escape
+      if (e.key === 'Escape') {
+        selectNode(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNode, selectNode]);
 
   const onDragOver = useCallback((event: DragEvent) => {
     event.preventDefault();
@@ -90,10 +134,18 @@ export default function Canvas() {
         y: event.clientY - reactFlowBounds.top,
       });
 
+      // Snap to grid if enabled
+      const finalPosition = snapToGrid
+        ? {
+            x: Math.round(position.x / 20) * 20,
+            y: Math.round(position.y / 20) * 20,
+          }
+        : position;
+
       const newNode = {
         id: `${type}-${Date.now()}`,
         type,
-        position,
+        position: finalPosition,
         data: { 
           label: type.charAt(0).toUpperCase() + type.slice(1).replace(/([A-Z])/g, ' $1'),
         },
@@ -101,12 +153,24 @@ export default function Canvas() {
 
       addNode(newNode);
     },
-    [reactFlowInstance, addNode]
+    [reactFlowInstance, addNode, snapToGrid]
   );
 
   const onNodeClick = useCallback(
-    (_: any, node: any) => {
+    (_event: React.MouseEvent, node: Node) => {
       selectNode(node);
+    },
+    [selectNode]
+  );
+
+  // Multi-select with Shift key
+  const onSelectionChange = useCallback(
+    ({ nodes: selectedNodes }: { nodes: Node[] }) => {
+      if (selectedNodes.length === 1) {
+        selectNode(selectedNodes[0]);
+      } else if (selectedNodes.length === 0) {
+        selectNode(null);
+      }
     },
     [selectNode]
   );
@@ -121,19 +185,39 @@ export default function Canvas() {
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           onNodeClick={onNodeClick}
+          onSelectionChange={onSelectionChange}
           onInit={setReactFlowInstance}
           onDrop={onDrop}
           onDragOver={onDragOver}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           fitView
+          snapToGrid={snapToGrid}
+          snapGrid={[20, 20]}
+          selectionOnDrag
+          selectionMode={SelectionMode.Partial}
+          panOnDrag={[1, 2]}
+          multiSelectionKeyCode="Shift"
+          deleteKeyCode="Delete"
           defaultEdgeOptions={{
-            type: 'smoothstep',
-            animated: true,
-            style: { stroke: '#8b5cf6', strokeWidth: 2 },
+            type: 'standard',
+            animated: false,
           }}
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#e5e7eb" />
-          <Controls className="!border-gray-200 !shadow-lg !rounded-xl" />
+          <Controls className="!border-gray-200 !shadow-lg !rounded-xl">
+            <div className="flex items-center gap-2 px-3 py-2 border-t border-gray-200 bg-white">
+              <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer hover:text-gray-900 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={snapToGrid}
+                  onChange={(e) => setSnapToGrid(e.target.checked)}
+                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                />
+                <span className="font-medium">Snap to Grid</span>
+              </label>
+            </div>
+          </Controls>
           <MiniMap
             className="!border-gray-200 !shadow-lg !rounded-xl !bg-white"
             nodeColor={(node) => {
