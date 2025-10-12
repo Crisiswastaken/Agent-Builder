@@ -65,7 +65,11 @@ export default function TemplatesModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 z-40"
+            className="fixed inset-0 z-40"
+            style={{
+              background: 'rgba(0, 0, 0, 0.4)',
+              backdropFilter: 'blur(8px)',
+            }}
           />
 
           {/* Modal */}
@@ -73,36 +77,56 @@ export default function TemplatesModal({
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl z-50 w-full max-w-5xl max-h-[85vh] overflow-hidden flex flex-col"
+            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 glass-strong rounded-2xl shadow-2xl z-50 w-full max-w-5xl max-h-[85vh] overflow-hidden flex flex-col"
+            style={{
+              background: 'rgba(255, 255, 255, 0.3)',
+              backdropFilter: 'blur(30px)',
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+            }}
           >
             {/* Header */}
-            <div className="p-6 border-b border-gray-200">
+            <div className="p-6" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.2)' }}>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-gray-900">Template Gallery</h2>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2 rounded-lg transition-colors"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.3)',
+                    backdropFilter: 'blur(10px)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.5)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.3)';
+                  }}
                 >
-                  <X className="w-5 h-5 text-gray-500" />
+                  <X className="w-5 h-5 text-gray-600" />
                 </button>
               </div>
 
               {/* Search */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search templates by name, description, or tags..."
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent placeholder-gray-600"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.4)',
+                    border: '1px solid rgba(255, 255, 255, 0.4)',
+                    backdropFilter: 'blur(10px)',
+                  }}
                 />
               </div>
             </div>
 
             <div className="flex flex-1 min-h-0">
               {/* Sidebar */}
-              <div className="w-56 border-r border-gray-200 bg-gray-50 p-4 overflow-y-auto">
+              <div className="w-56 p-4 overflow-y-auto" style={{ borderRight: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(10px)' }}>
                 <div className="space-y-1">
                   {categories.map((category) => {
                     const Icon = category.icon;
@@ -111,11 +135,22 @@ export default function TemplatesModal({
                       <button
                         key={category.id}
                         onClick={() => setSelectedCategory(category.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                          isActive
-                            ? 'bg-purple-100 text-purple-700'
-                            : 'text-gray-700 hover:bg-gray-100'
-                        }`}
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                        style={{
+                          background: isActive ? 'rgba(168, 85, 247, 0.3)' : 'transparent',
+                          color: isActive ? '#581c87' : '#374151',
+                          backdropFilter: isActive ? 'blur(10px)' : 'none',
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!isActive) {
+                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.3)';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!isActive) {
+                            e.currentTarget.style.background = 'transparent';
+                          }
+                        }}
                       >
                         <Icon className="w-4 h-4" />
                         {category.label}
@@ -139,7 +174,18 @@ export default function TemplatesModal({
                           onSelectTemplate(template.id);
                           onClose();
                         }}
-                        className="text-left p-5 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:shadow-lg transition-all group"
+                        className="text-left p-5 rounded-xl hover:shadow-lg transition-all group"
+                        style={{
+                          border: '2px solid rgba(255, 255, 255, 0.3)',
+                          background: 'rgba(255, 255, 255, 0.25)',
+                          backdropFilter: 'blur(15px)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+                        }}
                       >
                         <div className="flex items-start gap-4">
                           <div className="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md">
@@ -206,7 +252,20 @@ export default function TemplatesModal({
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                     onClick={onClose}
-                    className="text-left p-5 border-2 border-dashed border-gray-300 rounded-xl hover:border-gray-400 hover:bg-gray-50 transition-all"
+                    className="text-left p-5 rounded-xl transition-all"
+                    style={{
+                      border: '2px dashed rgba(255, 255, 255, 0.4)',
+                      background: 'rgba(255, 255, 255, 0.15)',
+                      backdropFilter: 'blur(10px)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                    }}
                   >
                     <div className="flex items-start gap-4">
                       <div className="flex-shrink-0 w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center">

@@ -112,18 +112,31 @@ export default function InspectorPanel() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: 20 }}
-        className="w-80 border-l border-gray-200 bg-white flex flex-col h-full"
+        className="w-80 glass flex flex-col h-full shadow-lg border-l border-white/20"
+        style={{
+          borderLeft: '1px solid rgba(255, 255, 255, 0.2)',
+        }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div className="p-4 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)' }}>
           <h2 className="text-sm font-semibold text-gray-900">
             {selectedNode.data.label}
           </h2>
           <button
             onClick={handleClose}
-            className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1 rounded-lg transition-colors"
+            style={{
+              background: 'rgba(255, 255, 255, 0.2)',
+              backdropFilter: 'blur(10px)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+            }}
           >
-            <X className="w-4 h-4 text-gray-500" />
+            <X className="w-4 h-4 text-gray-600" />
           </button>
         </div>
 

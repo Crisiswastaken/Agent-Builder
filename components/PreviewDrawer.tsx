@@ -265,9 +265,9 @@ export default function PreviewDrawer({ isOpen, onClose }: PreviewDrawerProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-[600px] bg-white border-l border-gray-200 shadow-2xl flex flex-col z-50">
+    <div className="fixed inset-y-0 right-0 w-[600px] glass shadow-2xl flex flex-col z-50" style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.2)' }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-blue-50">
+      <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.2)', background: 'linear-gradient(to right, rgba(196, 181, 253, 0.2), rgba(191, 219, 254, 0.2))', backdropFilter: 'blur(15px)' }}>
         <div className="flex items-center gap-3">
           <Play className="w-5 h-5 text-purple-600" />
           <div>
@@ -278,14 +278,34 @@ export default function PreviewDrawer({ isOpen, onClose }: PreviewDrawerProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={handleReset}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-gray-900 rounded-lg transition-colors"
+            style={{
+              background: 'rgba(255, 255, 255, 0.3)',
+              backdropFilter: 'blur(10px)',
+            }}
             title="Reset"
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.3)';
+            }}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 text-gray-600 hover:text-gray-900 rounded-lg transition-colors"
+            style={{
+              background: 'rgba(255, 255, 255, 0.3)',
+              backdropFilter: 'blur(10px)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.3)';
+            }}
           >
             <X className="w-5 h-5" />
           </button>
@@ -341,7 +361,7 @@ export default function PreviewDrawer({ isOpen, onClose }: PreviewDrawerProps) {
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-gray-200 bg-gray-50">
+          <div className="p-4" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(15px)' }}>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -350,7 +370,13 @@ export default function PreviewDrawer({ isOpen, onClose }: PreviewDrawerProps) {
                 onKeyDown={(e) => e.key === 'Enter' && !isRunning && handleSendMessage()}
                 placeholder="Type a test message..."
                 disabled={isRunning}
-                className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent disabled:cursor-not-allowed placeholder-gray-600"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.3)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  backdropFilter: 'blur(10px)',
+                  opacity: isRunning ? 0.6 : 1,
+                }}
               />
               <button
                 onClick={handleSendMessage}
@@ -368,10 +394,10 @@ export default function PreviewDrawer({ isOpen, onClose }: PreviewDrawerProps) {
         </div>
 
         {/* Execution Trace */}
-        <div className="w-[280px] border-l border-gray-200 bg-gray-50 overflow-y-auto">
-          <div className="p-4 border-b border-gray-200 bg-white">
+        <div className="w-[280px] overflow-y-auto" style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(15px)' }}>
+          <div className="p-4" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(15px)' }}>
             <h3 className="text-sm font-semibold text-gray-900">Execution Trace</h3>
-            <p className="text-xs text-gray-500 mt-1">Step-by-step flow</p>
+            <p className="text-xs text-gray-600 mt-1">Step-by-step flow</p>
           </div>
           <div className="p-3 space-y-2">
             {executionSteps.length === 0 ? (

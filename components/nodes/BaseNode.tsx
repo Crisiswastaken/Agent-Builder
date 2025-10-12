@@ -30,9 +30,12 @@ export default function BaseNode({
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       className={cn(
-        'px-4 py-3 rounded-2xl shadow-lg bg-white border-2 transition-all min-w-[180px]',
-        selected ? 'border-purple-500 shadow-xl' : 'border-gray-200'
+        'px-4 py-3 rounded-2xl shadow-lg glass-node transition-all min-w-[180px]',
+        selected ? 'ring-2 ring-purple-300' : ''
       )}
+      style={{
+        border: selected ? '2px solid rgba(168, 85, 247, 0.6)' : '2px solid rgba(255, 255, 255, 0.4)',
+      }}
     >
       {showHandles && showTargetHandle && (
         <Handle

@@ -14,7 +14,10 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
     <motion.header
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 z-10"
+      className="h-14 glass-strong flex items-center justify-between px-4 z-10 shadow-lg border-b border-white/20"
+      style={{
+        borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
+      }}
     >
       {/* Left Section */}
       <div className="flex items-center gap-3">
@@ -35,7 +38,12 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={onTemplates}
-          className="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2 border border-gray-200"
+          className="px-3 py-1.5 text-sm text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            backdropFilter: 'blur(10px)',
+          }}
         >
           <Layers className="w-4 h-4" />
           <span className="text-sm">Templates</span>
@@ -44,7 +52,11 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2"
+          className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 rounded-lg transition-colors flex items-center gap-2"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            backdropFilter: 'blur(10px)',
+          }}
         >
           <Settings className="w-4 h-4" />
         </motion.button>
@@ -52,7 +64,12 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2 border border-gray-200"
+          className="px-3 py-1.5 text-sm text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            backdropFilter: 'blur(10px)',
+          }}
         >
           <span className="text-sm">Evaluate</span>
         </motion.button>
@@ -60,7 +77,12 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2 border border-gray-200"
+          className="px-3 py-1.5 text-sm text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            backdropFilter: 'blur(10px)',
+          }}
         >
           <Code className="w-4 h-4" />
           <span className="text-sm">Code</span>
@@ -70,7 +92,12 @@ export default function TopNav({ onExport, onTemplates, onPreview }: TopNavProps
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={onPreview}
-          className="px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2 border border-gray-200"
+          className="px-3 py-1.5 text-sm text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            backdropFilter: 'blur(10px)',
+          }}
         >
           <Eye className="w-4 h-4" />
           <span className="text-sm">Preview</span>

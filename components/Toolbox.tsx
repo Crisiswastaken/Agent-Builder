@@ -29,18 +29,26 @@ export default function Toolbox() {
     <motion.aside
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="w-64 border-r border-gray-200 bg-white flex flex-col h-full"
+      className="w-64 glass flex flex-col h-full shadow-lg border-r border-white/20"
+      style={{
+        borderRight: '1px solid rgba(255, 255, 255, 0.2)',
+      }}
     >
       {/* Search */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)' }}>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input
             type="text"
             placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent placeholder-gray-500"
+            style={{
+              background: 'rgba(255, 255, 255, 0.3)',
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+              backdropFilter: 'blur(10px)',
+            }}
           />
         </div>
       </div>
@@ -90,7 +98,28 @@ export default function Toolbox() {
                 key={node.type}
                 draggable
                 onDragStart={(e) => onDragStart(e, node.type)}
-                className={`flex items-center gap-3 p-3 rounded-xl cursor-move hover:shadow-md transition-all ${bgColor} border border-transparent hover:border-gray-200`}
+                className={`flex items-center gap-3 p-3 rounded-xl cursor-move hover:shadow-md transition-all ${bgColor} border hover:border-white/40`}
+                style={{
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  background: node.type === NodeType.AGENT || 
+                             node.type === NodeType.CLASSIFICATION ||
+                             node.type === NodeType.RETURN ||
+                             node.type === NodeType.RETENTION ||
+                             node.type === NodeType.INFORMATION
+                    ? 'rgba(196, 181, 253, 0.3)'
+                    : node.type === NodeType.FILE_SEARCH
+                    ? 'rgba(254, 240, 138, 0.3)'
+                    : node.type === NodeType.IF_ELSE
+                    ? 'rgba(254, 240, 138, 0.3)'
+                    : node.type === NodeType.GUARDRAIL
+                    ? 'rgba(254, 240, 138, 0.3)'
+                    : node.type === NodeType.START
+                    ? 'rgba(187, 247, 208, 0.3)'
+                    : node.type === NodeType.END
+                    ? 'rgba(254, 202, 202, 0.3)'
+                    : 'rgba(255, 255, 255, 0.3)',
+                  backdropFilter: 'blur(10px)',
+                }}
               >
                 <div className={`flex items-center justify-center w-10 h-10 rounded-lg ${iconColor}`}>
                   {getIcon(node.icon)}

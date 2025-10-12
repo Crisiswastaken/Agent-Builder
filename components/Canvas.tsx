@@ -176,7 +176,7 @@ export default function Canvas() {
   );
 
   return (
-    <div ref={reactFlowWrapper} className="flex-1 bg-gray-50">
+    <div ref={reactFlowWrapper} className="flex-1 bg-transparent">
       <ReactFlowProvider>
         <ReactFlow
           nodes={nodes}
@@ -204,22 +204,23 @@ export default function Canvas() {
             animated: false,
           }}
         >
-          <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#e5e7eb" />
-          <Controls className="!border-gray-200 !shadow-lg !rounded-xl">
-            <div className="flex items-center gap-2 px-3 py-2 border-t border-gray-200 bg-white">
+          <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#94a3b8" className="opacity-20" />
+          <Controls className="!shadow-lg !rounded-xl glass-strong" style={{ border: '1px solid rgba(255, 255, 255, 0.3)' }}>
+            <div className="flex items-center gap-2 px-3 py-2" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.15)', background: 'rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)' }}>
               <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer hover:text-gray-900 transition-colors">
                 <input
                   type="checkbox"
                   checked={snapToGrid}
                   onChange={(e) => setSnapToGrid(e.target.checked)}
-                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-400 rounded focus:ring-purple-400"
                 />
                 <span className="font-medium">Snap to Grid</span>
               </label>
             </div>
           </Controls>
           <MiniMap
-            className="!border-gray-200 !shadow-lg !rounded-xl !bg-white"
+            className="!shadow-lg !rounded-xl glass-strong"
+            style={{ border: '1px solid rgba(255, 255, 255, 0.3)' }}
             nodeColor={(node) => {
               if (node.type?.includes('agent') || node.type?.includes('classification') || 
                   node.type?.includes('return') || node.type?.includes('retention') ||
@@ -234,7 +235,7 @@ export default function Canvas() {
               }
               return '#cbd5e1';
             }}
-            maskColor="rgba(0, 0, 0, 0.05)"
+            maskColor="rgba(255, 255, 255, 0.1)"
           />
         </ReactFlow>
       </ReactFlowProvider>

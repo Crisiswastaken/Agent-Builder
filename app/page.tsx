@@ -37,7 +37,7 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-gray-50">
+    <div className="h-screen w-screen flex flex-col overflow-hidden">
       <KeyboardShortcuts />
       <TopNav 
         onExport={handleExport}
