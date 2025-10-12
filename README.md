@@ -31,7 +31,7 @@ A production-ready, visual workflow builder for creating AI agent workflows usin
 
 ```bash
 # Clone the repository
-git clone <your-repo-url>
+git clone https://github.com/Crisiswastaken/Agent-Builder
 cd agent-builder
 
 # Install dependencies
